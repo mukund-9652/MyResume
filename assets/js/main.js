@@ -13,7 +13,10 @@
   const currentPage = path.endsWith('/') ? 'index.html' : (path.split('/').pop() || 'index.html');
   const savedLang = localStorage.getItem('mukund-lang');
 
-  if (!savedLang) {
+  // Only auto-route from the home page, so shared /index_de and /index_it links open as sent
+  const isHomePage = ['index.html', 'index'].includes(currentPage);
+
+  if (!savedLang && isHomePage) {
     const browserLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
     let targetPage = 'index.html';
 
@@ -23,8 +26,8 @@
       targetPage = 'index_it.html';
     }
 
-    if (targetPage !== currentPage && !(currentPage === 'index.html' && targetPage === 'index.html')) {
-      const detectedLang = targetPage === 'index_de.html' ? 'de' : (targetPage === 'index_it.html' ? 'it' : 'en');
+    if (targetPage !== 'index.html') {
+      const detectedLang = targetPage === 'index_de.html' ? 'de' : 'it';
       localStorage.setItem('mukund-lang', detectedLang);
       window.location.href = targetPage;
     }
@@ -57,7 +60,7 @@
   // Set hero image based on saved theme
   const heroImageInit = document.getElementById('heroImage');
   if (heroImageInit) {
-    heroImageInit.src = savedTheme === 'dark' ? 'assets/img/mukund-dark-coat.png' : 'assets/img/mukund-light-coat.png';
+    heroImageInit.src = savedTheme === 'dark' ? 'assets/img/mukund-dark-coat.webp' : 'assets/img/mukund-light-coat.webp';
   }
 
   function toggleTheme() {
@@ -69,7 +72,7 @@
     // Swap Hero Image
     const heroImage = document.getElementById('heroImage');
     if (heroImage) {
-      heroImage.src = next === 'dark' ? 'assets/img/mukund-dark-coat.png' : 'assets/img/mukund-light-coat.png';
+      heroImage.src = next === 'dark' ? 'assets/img/mukund-dark-coat.webp' : 'assets/img/mukund-light-coat.webp';
     }
   }
 
@@ -929,8 +932,8 @@
 
     // ── Setup ───────────────────────────────────────────────────────
     const skills = [
-      'Java', 'Spring Boot', 'Angular', 'MySQL', 'TypeScript',
-      'JavaScript', 'Python', 'AWS', 'Docker', 'REST API', 'Git', 'FastAPI'
+      'Java', 'Spring Boot', 'Angular', 'PostgreSQL', 'TypeScript',
+      'JavaScript', 'Python', 'Google Cloud', 'Docker', 'REST API', 'Kubernetes', 'FastAPI'
     ];
 
     let scene, camera, renderer, group, clock;
