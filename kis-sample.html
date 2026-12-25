@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ocean">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep It Simple (KIS) | Sample</title>
+  <meta name="author" content="Mukund R S">
+  <meta name="description" content="A sample of Keep It Simple (KIS), an AI chat app by Mukund R S. All messages are made up.">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%233346ff'/%3E%3Cpath d='M16 13v22M33 13 21.5 24 33 35' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* The look of the real app: three themes, each with three glows. */
+    [data-theme='ocean'] { --g1: #14b8ff; --g2: #3346ff; --g3: #00e0cf; --bright: #a5e6ff; --focus: #2b3ad6; }
+    [data-theme='rose'] { --g1: #ff8fb1; --g2: #b56cff; --g3: #ffb08a; --bright: #ffd0dc; --focus: #8a3fc4; }
+    [data-theme='sunset'] { --g1: #ff7a45; --g2: #e83a7a; --g3: #8d4dff; --bright: #ffc2a1; --focus: #b8285f; }
+
+    :root {
+      color-scheme: light dark;
+      --background: light-dark(color-mix(in srgb, var(--g2) 9%, #fff), color-mix(in srgb, var(--g2) 8%, #05060c));
+      --raised: light-dark(#fffffff2, color-mix(in srgb, var(--g2) 28%, #0b0d18));
+      --glass: light-dark(#ffffffb8, #ffffff1c);
+      --edge: light-dark(#fff, #ffffff3d);
+      --soft: light-dark(#ffffffb8, #ffffff24);
+      --ink: light-dark(#11131f, #f7f9ff);
+      --soft-ink: light-dark(#454a5c, #d0d6e2);
+      --line: light-dark(#11131f24, #ffffff3d);
+      --accent: light-dark(#11131f, var(--bright));
+      --on-accent: light-dark(#fff, #12101f);
+      --shadow: 0 10px 34px light-dark(rgb(20 24 60 / 12%), rgb(0 0 0 / 45%));
+      --heading: 'Gabarito', system-ui, sans-serif;
+      --side: max(16px, calc((100% - 720px) / 2));
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font: 17px/1.55 'Figtree', system-ui, sans-serif;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(60vmax 50vmax at 8% 0%, color-mix(in srgb, var(--g1) 45%, transparent), transparent 70%),
+        radial-gradient(60vmax 55vmax at 105% 38%, color-mix(in srgb, var(--g2) 45%, transparent), transparent 70%),
+        radial-gradient(55vmax 42vmax at 20% 105%, color-mix(in srgb, var(--g3) 40%, transparent), transparent 70%);
+    }
+
+    p, h1, h2, h3, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+
+    button, textarea { font: inherit; color: inherit; }
+
+    button {
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 22px;
+      background: var(--soft);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.94); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { color: var(--soft-ink); cursor: default; }
+    button.main:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+    button.quiet { padding-inline: 12px; background: none; color: var(--soft-ink); }
+
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+    .sample-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 16px;
+      padding: 8px var(--side);
+      border-bottom: 1px solid var(--line);
+      background: var(--glass);
+      font-size: 14px;
+    }
+    .sample-bar a { color: inherit; font-weight: 600; }
+
+    header { display: flex; align-items: center; gap: 8px; padding: 12px var(--side); }
+    h1 { display: flex; flex: 1; align-items: center; gap: 10px; font: 700 20px var(--heading); white-space: nowrap; }
+
+    .logo { display: block; width: 34px; aspect-ratio: 1; border-radius: 29%; background: linear-gradient(135deg, var(--g1), var(--g2) 60%, var(--g3)); }
+    .logo svg { display: block; stroke: #fff; stroke-width: 5; }
+    #settingsButton svg { display: block; width: 22px; stroke-width: 1.8; }
+
+    #settings {
+      width: min(100% - 16px, 752px);
+      margin-inline: auto;
+      padding: 18px 22px 20px;
+      border: 1px solid var(--edge);
+      border-radius: 28px;
+      background: var(--raised);
+      box-shadow: var(--shadow);
+    }
+    #settings h2 { margin-bottom: 10px; font: 600 15px var(--heading); }
+    #settings button:not(.main) { background: light-dark(#11131f0f, #ffffff24); }
+    .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .themes button { padding: 8px 8px 10px; border-radius: 24px; }
+    .swatch {
+      display: grid;
+      place-items: center;
+      height: 84px;
+      margin-bottom: 8px;
+      border-radius: 17px;
+      background:
+        radial-gradient(circle at 10% 0%, var(--g1), transparent 65%),
+        radial-gradient(circle at 100% 40%, var(--g2), transparent 70%),
+        radial-gradient(circle at 20% 110%, var(--g3), transparent 60%),
+        light-dark(#fff, #0b0d18);
+    }
+    .swatch .logo { width: 42px; }
+    .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .modes .main { margin-left: auto; }
+    [aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+    main { flex: 1; min-height: 0; overflow-y: auto; padding: 20px var(--side) 28px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+    #welcome { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+    #welcome h2 { margin-bottom: 10px; font: 700 clamp(36px, 8vw, 56px) / 1.05 var(--heading); letter-spacing: -0.01em; text-wrap: balance; }
+    #welcome > p { max-width: 46ch; margin-bottom: 24px; color: var(--soft-ink); font-size: 18px; }
+
+    .examples { display: flex; flex-wrap: wrap; gap: 10px; }
+    .examples button { border: 1px solid var(--edge); background: var(--glass); font-weight: 500; text-align: left; }
+
+    #chat { display: flex; flex-direction: column; gap: 24px; }
+    .message { animation: arrive 0.25s ease-out; }
+    p.message { max-width: 60ch; }
+    p.person {
+      align-self: flex-end;
+      max-width: min(85%, 52ch);
+      padding: 11px 18px;
+      border: 1px solid var(--edge);
+      border-radius: 22px 22px 6px 22px;
+      background: var(--soft);
+    }
+    .waiting { color: var(--soft-ink); }
+    .waiting i { display: inline-block; width: 5px; height: 5px; margin-left: 4px; border-radius: 50%; background: currentColor; animation: wait 1.2s infinite; }
+    .waiting i:nth-child(2) { animation-delay: 0.15s; }
+    .waiting i:nth-child(3) { animation-delay: 0.3s; }
+
+    .card { display: grid; gap: 14px; }
+    .card h3 { color: var(--soft-ink); font-size: 15px; font-weight: 600; }
+    .name { display: inline-block; }
+    .name::first-letter, .start h2::first-letter { text-transform: uppercase; }
+
+    .start { display: grid; justify-items: start; gap: 8px; padding: 20px 22px 22px; border-radius: 24px; background: var(--focus); color: #fff; }
+    .label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; width: 100%; font-size: 15px; font-weight: 600; }
+    .reason { padding: 2px 12px; border-radius: 99px; background: rgb(255 255 255 / 16%); font-size: 14px; }
+    .start h2 { font: 700 clamp(26px, 6vw, 34px) / 1.1 var(--heading); text-wrap: balance; }
+    .start button { display: flex; align-items: center; gap: 8px; margin-top: 8px; background: #fff; color: var(--focus); }
+    .start button svg { width: 18px; stroke-width: 2.6; }
+    .start :focus-visible { outline-color: #fff; }
+
+    .rest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 18px 24px; padding: 4px 22px; }
+    .rest h3 { margin-bottom: 4px; }
+    .rest li { padding-block: 6px; font-weight: 600; }
+    .later li { color: var(--soft-ink); font-weight: 400; }
+    .tick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; background: none; font-weight: inherit; text-align: start; }
+    .box { flex: none; width: 22px; height: 22px; border: 2px solid var(--soft-ink); border-radius: 50%; }
+    .tick:hover .box { border-color: var(--focus); background: var(--focus); }
+
+    /* Older plans go quiet, so only the current one stands out. */
+    .past .start { background: var(--soft); color: var(--ink); }
+    .past .reason { background: var(--background); color: var(--soft-ink); }
+    .past button { pointer-events: none; }
+    .past .start button, .past .box { display: none; }
+
+    .reminders { padding: 18px 22px; border: 1px solid var(--edge); border-radius: 24px; background: var(--soft); }
+    .reminders li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding-block: 8px; }
+    .reminders .name { font-weight: 600; }
+    .when, .note { color: var(--soft-ink); }
+    .note { margin-top: 8px; font-size: 14px; }
+
+    footer { padding: 8px var(--side) 12px; }
+    footer .examples { flex-wrap: nowrap; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
+    footer .examples button { flex: none; font-size: 15px; }
+    .row { display: flex; align-items: flex-end; gap: 8px; padding: 7px; border: 1px solid var(--line); border-radius: 30px; background: var(--raised); box-shadow: var(--shadow); }
+    textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 30vh; padding: 9px 4px 9px 15px; border: 0; outline: 0; background: none; resize: none; field-sizing: content; }
+    textarea::placeholder { color: var(--soft-ink); opacity: 1; }
+    #send { display: grid; flex: none; place-items: center; width: 44px; padding: 0; }
+    #send svg { width: 20px; stroke-width: 2.2; }
+    footer > p { margin-top: 10px; color: var(--soft-ink); font-size: 14px; text-align: center; }
+
+    @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes wait { 30% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="sample-bar">
+    <span>Sample with made-up messages, not the live AI</span>
+    <a id="back" href="index.html#projects">Back to portfolio</a>
+  </div>
+
+  <header>
+    <h1><span class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 13v22M33 13 21.5 24 33 35" /></svg></span>Keep It Simple</h1>
+    <button type="button" class="quiet" id="restart" hidden>Start again</button>
+    <button type="button" class="quiet" id="settingsButton" aria-label="Settings" aria-expanded="false" aria-controls="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 2.5L13.6 2.5L14.1 5.3L15.3 5.8L17.5 4.2L19.8 6.5L18.2 8.7L18.7 9.9L21.5 10.4L21.5 13.6L18.7 14.1L18.2 15.3L19.8 17.5L17.5 19.8L15.3 18.2L14.1 18.7L13.6 21.5L10.4 21.5L9.9 18.7L8.7 18.2L6.5 19.8L4.2 17.5L5.8 15.3L5.3 14.1L2.5 13.6L2.5 10.4L5.3 9.9L5.8 8.7L4.2 6.5L6.5 4.2L8.7 5.8L9.9 5.3z" /><circle cx="12" cy="12" r="2.8" /></svg>
+    </button>
+  </header>
+
+  <section id="settings" aria-label="Settings" hidden>
+    <h2>Theme</h2>
+    <div class="themes" role="group" aria-label="Theme"></div>
+    <h2>Light or dark</h2>
+    <div class="modes" role="group" aria-label="Light or dark">
+      <button type="button" data-mode="light">Light</button>
+      <button type="button" data-mode="dark">Dark</button>
+      <button type="button" class="main" id="settingsDone">Done</button>
+    </div>
+  </section>
+
+  <main>
+    <section id="welcome">
+      <h2>What's on your mind?</h2>
+      <p>Pick an example, then press send.</p>
+      <div class="examples"></div>
+    </section>
+    <div id="chat" role="log" aria-label="Chat"></div>
+  </main>
+
+  <footer>
+    <div class="examples" id="more" hidden></div>
+    <div class="row">
+      <textarea id="draft" rows="1" readonly aria-label="Your message" placeholder="Pick an example"></textarea>
+      <button type="button" class="main" id="send" aria-label="Send" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" /></svg>
+      </button>
+    </div>
+    <p>The real app answers with a local AI model. This page only shows how it looks and works.</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const byId = id => document.getElementById(id);
+      const root = document.documentElement;
+      const chat = byId('chat');
+      const draft = byId('draft');
+      const send = byId('send');
+
+      // ---- Made-up examples ----
+      const TASKS = [
+        { name: 'email my manager', reason: "It's due today", step: 'Open a new email and write just the first line.', soon: true },
+        { name: 'pay the rent', reason: "It's due tomorrow", step: 'Open your bank app and find the last rent payment.', soon: true },
+        { name: 'clean the kitchen', reason: '', step: 'Clear one side of the sink first.', soon: false },
+        { name: 'sort my photos', reason: '', step: 'Pick one album and set a timer for ten minutes.', soon: false }
+      ];
+      const EXAMPLES = [
+        {
+          label: 'Too much to do',
+          text: 'I want to sort my photos, the kitchen is a mess, rent is due tomorrow and I have to email my manager today.',
+          reply: () => {
+            tasks = [...TASKS];
+            showPlan("That's a lot to hold at once.", 'Did I miss anything?');
+          }
+        },
+        { label: 'Drink more water', text: 'Help me drink 2 litres of water a day.', reply: showReminder },
+        {
+          label: 'Just want to talk',
+          text: 'It was a long day and I just want to talk.',
+          reply: () => say("I'm glad you said so. We don't have to fix anything right now. What part of today is still on your mind?")
+        }
+      ];
+
+      let tasks = [];
+      let chosen = null;
+      let timer = 0;
+
+      // ---- Small helpers. Text is always added as plain text. ----
+      function make(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text) element.textContent = text;
+        return element;
+      }
+
+      function add(element) {
+        chat.append(element);
+        element.scrollIntoView({ block: 'nearest' });
+        return element;
+      }
+
+      function say(text, isPerson) {
+        add(make('p', isPerson ? 'message person' : 'message', text));
+      }
+
+      function retirePlans() {
+        chat.querySelectorAll('.plan').forEach(plan => {
+          plan.classList.add('past');
+          plan.querySelectorAll('button').forEach(button => { button.disabled = true; });
+        });
+      }
+
+      // ---- Sending ----
+      function ask(text, reply) {
+        byId('welcome').hidden = true;
+        byId('restart').hidden = false;
+        byId('more').hidden = false;
+        retirePlans();
+        say(text, true);
+        const waiting = make('p', 'waiting', 'Thinking');
+        const dots = make('span');
+        dots.append(make('i'), make('i'), make('i'));
+        waiting.append(dots);
+        add(waiting);
+        setBusy(true);
+        timer = setTimeout(() => {
+          waiting.remove();
+          setBusy(false);
+          reply();
+        }, 900);
+      }
+
+      function setBusy(isBusy) {
+        document.querySelectorAll('.examples button').forEach(button => { button.disabled = isBusy; });
+      }
+
+      function choose(example) {
+        chosen = example;
+        draft.value = example ? example.text : '';
+        send.disabled = !example;
+        if (example) send.focus();
+      }
+
+      function finish(task) {
+        const hasNext = tasks.length > 1;
+        ask('Done: ' + task.name, () => {
+          tasks = tasks.filter(one => one !== task);
+          if (hasNext) showPlan("Good, that's one less.", '');
+          else say('That was everything on your list. Well done. Is anything else on your mind?');
+        });
+      }
+
+      // ---- Cards ----
+      function showPlan(opening, question) {
+        const [first, ...others] = tasks;
+        const card = make('div', 'message card plan');
+        card.append(make('p', '', opening));
+
+        const start = make('section', 'start');
+        const label = make('p', 'label');
+        label.append(make('span', '', 'Start with'));
+        if (first.reason) label.append(make('span', 'reason', first.reason));
+        const done = make('button');
+        done.type = 'button';
+        done.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" /></svg>Done';
+        done.addEventListener('click', () => finish(first));
+        start.append(label, make('h2', '', first.name), make('p', '', first.step), done);
+        card.append(start);
+
+        const rest = make('div', 'rest');
+        addList(rest, 'Then', '', others.filter(task => task.soon));
+        addList(rest, 'Can wait', 'later', others.filter(task => !task.soon));
+        if (rest.children.length) card.append(rest);
+        if (question) card.append(make('p', '', question));
+        add(card);
+      }
+
+      function addList(parent, title, className, list) {
+        if (!list.length) return;
+        const section = make('section', className);
+        const items = make('ul');
+        list.forEach(task => {
+          const tick = make('button', 'tick');
+          tick.type = 'button';
+          tick.setAttribute('aria-label', 'Done: ' + task.name);
+          tick.append(make('span', 'box'), make('span', 'name', task.name));
+          tick.addEventListener('click', () => finish(task));
+          const item = make('li');
+          item.append(tick);
+          items.append(item);
+        });
+        section.append(make('h3', '', title), items);
+        parent.append(section);
+      }
+
+      function showReminder() {
+        const card = make('div', 'message card');
+        const box = make('section', 'reminders');
+        const items = make('ul');
+        const item = make('li');
+        item.append(make('span', 'name', 'drink water'), make('span', 'when', '2 litres a day'));
+        items.append(item);
+        box.append(make('h3', '', 'Remind me to'), items,
+          make('p', 'note', "Reminders work in the Android app. It asks how it's going, and adjusts the rest of your day."));
+        card.append(make('p', '', "Let's make that easy to keep up."), box);
+        add(card);
+      }
+
+      // ---- Look ----
+      function look(theme, mode) {
+        if (theme) root.dataset.theme = theme;
+        if (mode) root.style.colorScheme = mode;
+        const isDark = root.style.colorScheme === 'dark';
+        document.querySelectorAll('.themes button').forEach(button =>
+          button.setAttribute('aria-pressed', button.dataset.theme === root.dataset.theme));
+        document.querySelectorAll('[data-mode]').forEach(button =>
+          button.setAttribute('aria-pressed', (button.dataset.mode === 'dark') === isDark));
+      }
+
+      function openSettings(isOpen) {
+        byId('settings').hidden = !isOpen;
+        byId('settingsButton').setAttribute('aria-expanded', isOpen);
+      }
+
+      // ---- Set up ----
+      document.querySelectorAll('.examples').forEach(list => {
+        EXAMPLES.forEach(example => {
+          const button = make('button', '', example.label);
+          button.type = 'button';
+          button.addEventListener('click', () => choose(example));
+          list.append(button);
+        });
+      });
+
+      ['Ocean', 'Rose', 'Sunset'].forEach(name => {
+        const button = make('button');
+        button.type = 'button';
+        button.dataset.theme = name.toLowerCase();
+        const swatch = make('span', 'swatch');
+        swatch.append(document.querySelector('h1 .logo').cloneNode(true));
+        button.append(swatch, name);
+        button.addEventListener('click', () => look(button.dataset.theme));
+        document.querySelector('.themes').append(button);
+      });
+      document.querySelectorAll('[data-mode]').forEach(button =>
+        button.addEventListener('click', () => look(null, button.dataset.mode)));
+
+      send.addEventListener('click', () => {
+        const example = chosen;
+        if (!example) return;
+        choose(null);
+        ask(example.text, example.reply);
+      });
+      byId('restart').addEventListener('click', () => {
+        clearTimeout(timer);
+        setBusy(false);
+        choose(null);
+        chat.replaceChildren();
+        byId('welcome').hidden = false;
+        byId('restart').hidden = true;
+        byId('more').hidden = true;
+      });
+      byId('settingsButton').addEventListener('click', () => openSettings(byId('settings').hidden));
+      byId('settingsDone').addEventListener('click', () => openSettings(false));
+
+      // Follow the portfolio: same light or dark, and back to the same language.
+      let saved = null;
+      try { saved = localStorage.getItem('mukund-theme'); } catch { /* Storage is off, so use the default. */ }
+      look('ocean', saved === 'light' ? 'light' : 'dark');
+      const language = new URLSearchParams(location.search).get('from');
+      if (language === 'de' || language === 'it') byId('back').href = 'index_' + language + '.html#projects';
+    })();
+  </script>
+</body>
+
+</html>
