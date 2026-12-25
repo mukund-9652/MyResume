@@ -1359,6 +1359,10 @@ body.minimal-mode .about-3d-container canvas {
   .projects-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .project-card:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 768px) {
