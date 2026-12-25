@@ -1229,6 +1229,102 @@ body.minimal-mode .about-3d-container canvas {
 }
 
 /* ----------------------------------------------------------------
+   12e. Projects Section
+   ---------------------------------------------------------------- */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.project-card {
+  padding: 28px 30px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--card-hover-shadow);
+}
+
+.project-featured {
+  grid-column: 1 / -1;
+  border-color: var(--accent);
+}
+
+.project-date {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.project-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.project-role {
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.project-desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 10px 0 16px;
+}
+
+.project-tech {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: auto;
+}
+
+@media (min-width: 769px) and (max-width: 1200px) {
+  .nav-links {
+    gap: 20px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 960px) {
+  .nav-links {
+    gap: 10px;
+  }
+
+  .nav-links a {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .nav-actions {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .projects-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ----------------------------------------------------------------
    12d. Personal Section (Beyond the Code)
    ---------------------------------------------------------------- */
 .personal-grid {
