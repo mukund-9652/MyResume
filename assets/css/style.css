@@ -1267,6 +1267,30 @@ body.minimal-mode .about-3d-container canvas {
   align-items: center;
 }
 
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.project-actions .btn {
+  padding: 10px 20px;
+}
+
+.project-note {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 480px) {
+  .project-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .project-sample {
   display: block;
   overflow: hidden;
