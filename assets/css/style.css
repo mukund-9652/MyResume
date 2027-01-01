@@ -1363,8 +1363,18 @@ html:has(.project-dialog[open]) {
   border-bottom: 1px solid var(--border);
 }
 
+.project-dialog-head > div {
+  min-width: 0;
+}
+
 .project-dialog-title {
   font-size: 1.35rem;
+}
+
+/* Long German words must not widen the window on small phones */
+.project-dialog {
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .project-dialog-close {
@@ -1455,6 +1465,10 @@ a.project-sample:focus-visible {
   .project-actions .btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .project-dialog-title {
+    font-size: 1.1rem;
   }
 
   .project-dialog-head,
