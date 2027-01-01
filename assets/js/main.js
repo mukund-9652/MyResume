@@ -874,7 +874,7 @@
     });
 
     const minMaxBtn = document.getElementById('minMaxBtn');
-    let isMinimized = false;
+    let isMinimized = autoScrollWidget.classList.contains('minimized');
     
     if (minMaxBtn) {
       minMaxBtn.addEventListener('click', () => {
@@ -912,8 +912,60 @@
         toggleScrollBtn.click(); // This cleanly pauses the engine and resets the icon
       }
 
-      document.documentElement.style.scrollBehavior = 'smooth';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      document.documentElement.style.scrollBehavior = behavior;
+      window.scrollTo({ top: 0, behavior });
+    });
+  }
+
+  /* ----------------------------------------------------------------
+     Projects: details window and "show all" button
+     ---------------------------------------------------------------- */
+  const projectDialog = document.getElementById('projectDialog');
+  if (projectDialog) {
+    const dialogBody = document.getElementById('projectDialogBody');
+
+    document.querySelectorAll('.project-open').forEach(button => {
+      button.addEventListener('click', () => {
+        const card = button.closest('.project-card');
+
+        // Pause auto-scroll, so the page does not move behind the window
+        const playing = document.querySelector('#toggleScrollBtn.playing');
+        if (playing) playing.click();
+
+        document.getElementById('projectDialogDate').textContent = card.querySelector('.project-date').textContent;
+        document.getElementById('projectDialogTitle').textContent = button.textContent;
+        document.getElementById('projectDialogRole').textContent = card.querySelector('.project-role').textContent;
+        // Image in one column, everything else in the other
+        const text = document.createElement('div');
+        text.append(...card.querySelector('.project-details').cloneNode(true).children);
+        const sample = text.querySelector('.project-sample');
+        dialogBody.replaceChildren(...(sample ? [sample, text] : [text]));
+        projectDialog.classList.toggle('has-sample', Boolean(sample));
+
+        projectDialog.showModal();
+        projectDialog.scrollTop = 0;
+      });
+    });
+
+    document.getElementById('projectDialogClose').addEventListener('click', () => projectDialog.close());
+
+    projectDialog.addEventListener('click', (e) => {
+      // A click on the dialog element itself, outside its box, is a click on the backdrop
+      const box = projectDialog.getBoundingClientRect();
+      const outside = e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
+      const pageLink = e.target.closest('a[href^="#"]');
+      if (pageLink || (e.target === projectDialog && outside)) projectDialog.close();
+    });
+  }
+
+  const projectsToggle = document.getElementById('projectsToggle');
+  if (projectsToggle) {
+    projectsToggle.addEventListener('click', () => {
+      const open = document.getElementById('moreProjects').classList.toggle('show-all');
+      projectsToggle.setAttribute('aria-expanded', String(open));
+      projectsToggle.textContent = open ? projectsToggle.dataset.less : projectsToggle.dataset.more;
+      if (!open) projectsToggle.scrollIntoView({ block: 'center' });
     });
   }
 
